@@ -1,11 +1,13 @@
 import React from 'react';
 import { render, screen } from '@folio/jest-config-stripes/testing-library/react';
+import user from '@folio/jest-config-stripes/testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from 'react-query';
 
 import {
   DetailsEditAction,
 } from '../../common/DetailsActions';
+import { FUNDS_ROUTE } from '../../common/const';
 import { FundDetailsContainer } from './FundDetailsContainer';
 
 jest.mock('./FundDetails', () => jest.fn().mockReturnValue('FundDetails'));
@@ -85,5 +87,23 @@ describe('FundDetailsContainer', () => {
     DetailsEditAction.mock.calls[0][0].onEdit();
 
     expect(historyMock.push).toHaveBeenCalled();
+  });
+
+  it('should go back to the funds list when the pane is closed', async () => {
+    renderFundDetailsContainer();
+
+    await screen.findByText('FundDetails');
+    await user.click(screen.getByRole('button', { name: /close/i }));
+
+    expect(historyMock.push.mock.calls[0][0].pathname).toBe(FUNDS_ROUTE);
+  });
+
+  it('should go to the given close path when the pane is closed', async () => {
+    renderFundDetailsContainer({ ...defaultProps, closePath: '/finance/browse' });
+
+    await screen.findByText('FundDetails');
+    await user.click(screen.getByRole('button', { name: /close/i }));
+
+    expect(historyMock.push.mock.calls[0][0].pathname).toBe('/finance/browse');
   });
 });

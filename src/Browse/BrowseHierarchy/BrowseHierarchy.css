@@ -61,6 +61,16 @@
   background-color: var(--color-fill-hover);
 }
 
+.row.selected,
+.row.selected:hover {
+  background-color: var(--color-fill-current);
+  color: #fff;
+}
+
+.row.selected a {
+  color: var(--color-link-current);
+}
+
 .toggle,
 .togglePlaceholder {
   flex: 0 0 1.5rem;

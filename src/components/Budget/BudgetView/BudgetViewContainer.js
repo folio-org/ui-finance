@@ -52,7 +52,15 @@ import {
   handleRemoveErrorResponse,
 } from './utils';
 
-export const BudgetViewContainer = ({ history, location, match, mutator, stripes }) => {
+export const BudgetViewContainer = ({
+  closePath,
+  history,
+  location,
+  match,
+  mutator,
+  onClose,
+  stripes,
+}) => {
   const budgetId = match.params.budgetId;
   const [budget, setBudget] = useState({});
   const [fiscalYear, setFiscalYear] = useState();
@@ -125,22 +133,26 @@ export const BudgetViewContainer = ({ history, location, match, mutator, stripes
     [history, budget, location.search],
   );
 
+  const closePathname = closePath || `${FUNDS_ROUTE}/view/${budget.fundId}`;
+
   const removeBudget = useCallback(
     () => {
       mutator.budgetById.DELETE({ id: budgetId }, { silent: true })
         .then(() => {
           showCallout({ messageId: 'ui-finance.budget.actions.remove.success', type: 'success' });
           history.replace({
-            pathname: `${FUNDS_ROUTE}/view/${budget.fundId}`,
+            pathname: closePathname,
             search: location.search,
           });
+
+          onClose?.();
         })
         .catch(async (response) => {
           await handleRemoveErrorResponse(intl, showCallout, response);
         });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [budgetId, showCallout, history, budget.fundId, location.search, intl],
+    [budgetId, showCallout, history, closePathname, location.search, intl, onClose],
   );
 
   const onRemove = useCallback(
@@ -151,16 +163,16 @@ export const BudgetViewContainer = ({ history, location, match, mutator, stripes
     [removeBudget, toggleRemoveConfirmation],
   );
 
-  const goToFundDetails = useCallback(
+  const closePane = useCallback(
     () => {
-      const path = `/finance/fund/view/${budget.fundId}`;
-
       history.push({
-        pathname: path,
+        pathname: closePathname,
         search: location.search,
       });
+
+      onClose?.();
     },
-    [history, budget, location.search],
+    [history, closePathname, location.search, onClose],
   );
 
   // eslint-disable-next-line react/prop-types
@@ -315,7 +327,7 @@ export const BudgetViewContainer = ({ history, location, match, mutator, stripes
         renderHeader={(props) => (
           <PaneHeader
             {...props}
-            onClose={goToFundDetails}
+            onClose={closePane}
           />
         )}
       />
@@ -334,7 +346,7 @@ export const BudgetViewContainer = ({ history, location, match, mutator, stripes
           defaultWidth="fill"
           dismissible
           id="pane-budget"
-          onClose={goToFundDetails}
+          onClose={closePane}
           paneTitle={paneTitle}
         >
           <Row>
@@ -451,10 +463,12 @@ BudgetViewContainer.manifest = Object.freeze({
 });
 
 BudgetViewContainer.propTypes = {
+  closePath: PropTypes.string,
   history: ReactRouterPropTypes.history.isRequired,
   location: ReactRouterPropTypes.location.isRequired,
   match: ReactRouterPropTypes.match.isRequired,
   mutator: PropTypes.object.isRequired,
+  onClose: PropTypes.func,
   stripes: PropTypes.object.isRequired,
 };
 

@@ -64,6 +64,7 @@ describe('BudgetViewContainer', () => {
   beforeEach(() => {
     showCalloutMock.mockClear();
     kyMock.post.mockClear();
+    historyMock.push.mockClear();
     historyMock.replace.mockClear();
     useOkapiKy
       .mockClear()
@@ -143,6 +144,29 @@ describe('BudgetViewContainer', () => {
     });
   });
 
+  describe('Close budget view', () => {
+    it('should go back to the fund view when the pane is closed', async () => {
+      renderBudgetViewContainer();
+
+      await screen.findByText('BudgetView');
+      await user.click(screen.getByRole('button', { name: /close/i }));
+
+      expect(historyMock.push).toHaveBeenCalledWith({ pathname: '/finance/fund/view/fundId', search: 'search' });
+    });
+
+    it('should go to the close path and call onClose when the pane is closed', async () => {
+      const onClose = jest.fn();
+
+      renderBudgetViewContainer({ ...defaultProps, closePath: '/finance/browse', onClose });
+
+      await screen.findByText('BudgetView');
+      await user.click(screen.getByRole('button', { name: /close/i }));
+
+      expect(historyMock.push).toHaveBeenCalledWith({ pathname: '/finance/browse', search: 'search' });
+      expect(onClose).toHaveBeenCalled();
+    });
+  });
+
   describe('Remove budget', () => {
     const removeBudget = async () => {
       await screen.findByText('BudgetView');
@@ -159,15 +183,15 @@ describe('BudgetViewContainer', () => {
       expect(historyMock.replace).toHaveBeenCalledWith({ pathname: '/finance/fund/view/fundId', search: 'search' });
     });
 
-    it('should go to the close path and refresh the list when they are provided', async () => {
-      const refreshList = jest.fn();
+    it('should go to the close path and call onClose when they are provided', async () => {
+      const onClose = jest.fn();
 
-      renderBudgetViewContainer({ ...defaultProps, closePath: '/finance/browse', refreshList });
+      renderBudgetViewContainer({ ...defaultProps, closePath: '/finance/browse', onClose });
 
       await removeBudget();
 
       expect(historyMock.replace).toHaveBeenCalledWith({ pathname: '/finance/browse', search: 'search' });
-      expect(refreshList).toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalled();
     });
   });
 });

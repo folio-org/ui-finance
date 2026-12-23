@@ -8,6 +8,7 @@ import { hierarchyResponse } from 'fixtures';
 import { LEDGERS_ROUTE } from '../common/const';
 import CheckPermission from '../common/CheckPermission';
 import { useNavigationSettings } from '../common/hooks';
+import BudgetViewContainer from '../components/Budget/BudgetView';
 import Browse from './Browse';
 import { useBrowseHierarchy } from './hooks';
 import { buildHierarchy } from './utils';
@@ -28,7 +29,7 @@ jest.mock('../common/CheckPermission', () => jest.fn(({ children }) => children)
 jest.mock('../Ledger/LedgerDetails', () => () => <div>LedgerDetails</div>);
 jest.mock('../Groups/GroupDetails', () => ({ GroupDetailsContainer: () => <div>GroupDetails</div> }));
 jest.mock('../Funds/FundDetails', () => ({ FundDetailsContainer: () => <div>FundDetails</div> }));
-jest.mock('../components/Budget/BudgetView', () => () => <div>BudgetView</div>);
+jest.mock('../components/Budget/BudgetView', () => jest.fn(() => <div>BudgetView</div>));
 jest.mock('./hooks', () => ({
   useBrowseHierarchy: jest.fn(),
 }));
@@ -175,6 +176,19 @@ describe('Browse', () => {
 
       expect(screen.getByText(text)).toBeInTheDocument();
       expect(CheckPermission).toHaveBeenCalledWith(expect.objectContaining({ perm }), expect.anything());
+    });
+
+    it('should refetch the hierarchy when the budget view is closed', () => {
+      const refetch = jest.fn();
+
+      useBrowseHierarchy.mockReturnValue({ ...emptyHierarchy, refetch });
+
+      renderComponent('/finance/browse/budget/budget-1/view');
+
+      expect(BudgetViewContainer).toHaveBeenLastCalledWith(
+        expect.objectContaining({ closePath: '/finance/browse', onClose: refetch }),
+        expect.anything(),
+      );
     });
 
     it('should not show a record view on the browse route', () => {

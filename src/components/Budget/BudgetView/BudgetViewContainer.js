@@ -58,7 +58,7 @@ export const BudgetViewContainer = ({
   location,
   match,
   mutator,
-  refreshList,
+  onClose,
   stripes,
 }) => {
   const budgetId = match.params.budgetId;
@@ -145,14 +145,14 @@ export const BudgetViewContainer = ({
             search: location.search,
           });
 
-          refreshList?.();
+          onClose?.();
         })
         .catch(async (response) => {
           await handleRemoveErrorResponse(intl, showCallout, response);
         });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [budgetId, showCallout, history, closePathname, location.search, intl, refreshList],
+    [budgetId, showCallout, history, closePathname, location.search, intl, onClose],
   );
 
   const onRemove = useCallback(
@@ -169,8 +169,10 @@ export const BudgetViewContainer = ({
         pathname: closePathname,
         search: location.search,
       });
+
+      onClose?.();
     },
-    [history, closePathname, location.search],
+    [history, closePathname, location.search, onClose],
   );
 
   // eslint-disable-next-line react/prop-types
@@ -466,7 +468,7 @@ BudgetViewContainer.propTypes = {
   location: ReactRouterPropTypes.location.isRequired,
   match: ReactRouterPropTypes.match.isRequired,
   mutator: PropTypes.object.isRequired,
-  refreshList: PropTypes.func,
+  onClose: PropTypes.func,
   stripes: PropTypes.object.isRequired,
 };
 

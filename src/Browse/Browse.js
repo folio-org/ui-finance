@@ -154,7 +154,7 @@ const Browse = ({ history, location }) => {
       <BudgetViewContainer
         key={routeProps.match.params.budgetId}
         closePath={BROWSE_ROUTE}
-        refreshList={refreshList}
+        onClose={refreshList}
         {...routeProps}
       />
     </CheckPermission>

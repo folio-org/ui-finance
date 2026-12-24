@@ -62,7 +62,7 @@ const CreateTransactionModal = ({
 
   const hasToFundIdProperty = 'toFundId' in formValues;
   const hasFromFundIdProperty = 'fromFundId' in formValues;
-  const fundLabelId = allocationType ? 'ui-finance.fund' : '';
+  const fundLabelId = [ALLOCATION_TYPE.increase, ALLOCATION_TYPE.decrease].includes(allocationType) ? 'ui-finance.fund' : '';
   const { fromFundId, toFundId } = formValues;
   const counterpartyFundId = [fromFundId, toFundId].find(id => id !== fundId);
 
